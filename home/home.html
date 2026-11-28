@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SafeCheck - Cảnh báo lừa đảo</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+    <link rel="stylesheet" href="assets/css/dark-mode.css" />
+    <link rel="stylesheet" href="home/css/home.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav container">
+        <div class="home-brandbar">
+          <button
+            type="button"
+            class="home-menu-btn"
+            id="menuToggle"
+            aria-label="Mở menu"
+            aria-expanded="false"
+            aria-controls="siteMenu"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg></button
+          ><a class="brand" href="index.html"
+            ><span class="brand-mark">✓</span>SafeCheck</a
+          >
+        </div>
+        <div class="home-actions">
+          <a class="button outline" href="account/login.html">Đăng nhập</a
+          ><button class="button outline" data-dark-toggle>◐</button>
+        </div>
+      </nav>
+    </header>
+    <div class="home-overlay" id="menuOverlay" hidden></div>
+    <aside class="home-drawer" id="siteMenu" aria-label="Menu điều hướng">
+      <div class="home-drawer-head">
+        <strong>Menu</strong
+        ><button
+          type="button"
+          class="home-drawer-close"
+          id="menuClose"
+          aria-label="Đóng menu"
+        >
+          ✕
+        </button>
+      </div>
+      <nav class="home-menu-links" aria-label="Điều hướng chính">
+        <a class="active" aria-current="page" href="index.html">Trang chủ</a
+        ><a href="warning/warning-list.html">Cảnh báo</a
+        ><a href="news/news.html">Tin tức</a
+        ><a href="report/report.html">Gửi báo cáo</a>
+      </nav>
+    </aside>
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">An toàn hơn trên không gian số</div>
+            <h1>Nhận diện lừa đảo.<br /><span>Bảo vệ cộng đồng.</span></h1>
+            <p class="lead">
+              Tra cứu cảnh báo mới nhất, chia sẻ trường hợp đáng ngờ và cùng xây
+              dựng môi trường Internet an toàn hơn.
+            </p>
+            <form id="lookupForm" class="home-search" role="search" novalidate>
+              <label class="home-sr" for="lookupInput"
+                >Số tài khoản, số điện thoại, website hoặc link
+                Facebook/Zalo</label
+              ><input
+                id="lookupInput"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Nhập số TK ngân hàng, SĐT, URL, link FB/Zalo..."
+                aria-describedby="lookupDetect"
+              /><button class="button" type="submit">Tra cứu</button>
+            </form>
+            <p
+              id="lookupDetect"
+              class="home-detect"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <div class="home-more">
+              <a class="home-link" href="report/report.html"
+                >Bạn bị lừa? Gửi báo cáo</a
+              >
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="shield">🛡️</div>
+            <h2>Kiểm tra trước khi tin</h2>
+            <ul class="check-list">
+              <li>✓ Không cung cấp OTP, mật khẩu</li>
+              <li>✓ Xác minh đường dẫn và người gửi</li>
+              <li>✓ Báo cáo ngay khi thấy bất thường</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="container home-stats" aria-label="Số liệu thống kê">
+        <div class="home-stat">
+          <strong data-stat="totalReports">—</strong><span>Tổng báo cáo</span>
+        </div>
+        <div class="home-stat">
+          <strong data-stat="confirmedScams">—</strong
+          ><span>Đã xác nhận lừa đảo</span>
+        </div>
+        <div class="home-stat">
+          <strong data-stat="lookupsToday">—</strong
+          ><span>Lượt tra cứu hôm nay</span>
+        </div>
+      </section>
+      <section
+        id="lookupResult"
+        class="container home-result"
+        hidden
+        aria-live="polite"
+      ></section>
+      <section class="home-alerts" aria-labelledby="alertsTitle">
+        <div class="container">
+          <div class="home-head">
+            <div>
+              <h2 id="alertsTitle">Cảnh báo nổi bật</h2>
+              <p class="muted">Đối tượng đã được kiểm duyệt gần đây</p>
+            </div>
+            <a class="home-link" href="warning/warning-list.html">Xem tất cả</a>
+          </div>
+          <div class="home-tabs" role="tablist" aria-label="Sắp xếp cảnh báo">
+            <button
+              class="home-tab"
+              role="tab"
+              id="tab-latest"
+              data-tab="latest"
+              aria-selected="true"
+              aria-controls="alertList"
+              type="button"
+            >
+              Mới nhất</button
+            ><button
+              class="home-tab"
+              role="tab"
+              id="tab-popular"
+              data-tab="popular"
+              aria-selected="false"
+              aria-controls="alertList"
+              tabindex="-1"
+              type="button"
+            >
+              Quan tâm nhiều
+            </button>
+          </div>
+          <div
+            id="alertList"
+            class="home-grid"
+            role="tabpanel"
+            aria-labelledby="tab-latest"
+          ></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container">
+          <div class="section-title">
+            <div class="eyebrow">Quy trình đơn giản</div>
+            <h2>Ba bước để tự bảo vệ</h2>
+            <p>Tra cứu, xác minh và chia sẻ thông tin với cộng đồng.</p>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <div class="icon">🔎</div>
+              <h3>Tra cứu</h3>
+              <p class="muted">
+                Tìm kiếm số điện thoại, tài khoản hoặc thủ đoạn đáng ngờ.
+              </p>
+            </article>
+            <article class="card">
+              <div class="icon">⚠️</div>
+              <h3>Nhận cảnh báo</h3>
+              <p class="muted">
+                Theo dõi các hình thức lừa đảo mới đã được kiểm duyệt.
+              </p>
+            </article>
+            <article class="card">
+              <div class="icon">📣</div>
+              <h3>Đóng góp</h3>
+              <p class="muted">
+                Gửi bằng chứng để hỗ trợ cảnh báo sớm cho người khác.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <strong>SafeCheck Việt Nam</strong>
+          <p>Nền tảng cộng đồng cảnh báo dấu hiệu lừa đảo.</p>
+        </div>
+        <div>© <span data-current-year></span> SafeCheck</div>
+      </div>
+    </footer>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/dark-mode.js"></script>
+    <script src="backend/public/js/home/home.js"></script>
+  </body>
+</html>
