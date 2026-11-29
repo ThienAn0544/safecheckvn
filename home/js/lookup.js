@@ -27,7 +27,8 @@ function normalize(raw) {
 function extractTarget(text) {
   const whole = normalize(text);
   if (whole) return whole;
-  const digitRuns = String(text || "").match(/\+?\d[\d\s.\-]{4,}\d/g) || []; 
+  const digitRuns = String(text || "").match(/\+?\d[\d\s.\-]{4,}\d/g) || [];
+  for (const run of digitRuns) {
     const found = normalize(run);
     if (found) return found;
   }

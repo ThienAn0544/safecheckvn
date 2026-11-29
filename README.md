@@ -28,9 +28,9 @@ Front-end chỉ hiển thị, nhập liệu và gọi API. Truy vấn DB và ngh
 | Dark mode | Hoàn thành cơ bản | Lưu localStorage |
 | Đăng ký và đăng nhập | Hoàn thành MVP | bcrypt, JWT, avatar và đăng xuất |
 | Quên mật khẩu | Chưa kết nối | Chưa có API gửi email/đặt lại mật khẩu |
-| Upload bằng chứng | Chưa hoàn thành | `upload.js` là vị trí giữ chỗ |
-| Tin tức/hướng dẫn | Chưa hoàn thành | Có schema, chưa có API |
-| Quản trị và phân quyền | Chưa hoàn thành | Cần auth + CRUD |
+| Upload bằng chứng | Đã kết nối | Tối đa 3 ảnh PNG/JPEG, mỗi ảnh 1 MB, chỉ admin có thể xem qua API |
+| Tin tức/hướng dẫn | Đã kết nối | Tin tức dùng API và dữ liệu từ `news/DB/member5-news.sql` |
+| Quản trị và phân quyền | Đã kết nối | Duyệt, từ chối, xuất bản cảnh báo và khóa/mở khóa tài khoản |
 | Test tự động/triển khai | Chưa hoàn thành | Giai đoạn sau |
 
 ## 3. Giao diện các trang chính
@@ -212,7 +212,7 @@ Không lưu hoặc gửi `password_hash` về Front-end. Khi sửa `JWT_SECRET`,
 ## Cài đặt và biến môi trường
 
 1. Cài Node.js 18+ và MySQL 8+.
-2. Chạy `DB/schema.sql`, rồi `DB/seed.sql`.
+2. Chạy `DB/schema.sql`, rồi `DB/seed.sql` nếu cần dữ liệu mẫu. Chạy thêm `news/DB/member5-news.sql` để thiết lập bảng và dữ liệu tin tức.
 3. Sao chép `backend/.env.example` thành `backend/.env`, sửa thông tin DB.
 4. Trong `backend`: chạy `npm install`, sau đó `npm start`.
 5. Mở `http://localhost:3000`; không mở bằng `file://`.

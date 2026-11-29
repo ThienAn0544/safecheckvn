@@ -15,7 +15,20 @@
     
     <link rel="stylesheet" href="report.css">
 </head>
-<body class="bg-light">
+<body>
+<header class="site-header">
+    <nav class="nav container" aria-label="Điều hướng chính">
+        <a class="brand" href="../index.html"><span class="brand-mark">✓</span>SafeCheck</a>
+        <div class="nav-links">
+            <a href="../index.html">Trang chủ</a>
+            <a href="../warning/warning-list.html">Cảnh báo</a>
+            <a href="../news/news.html">Tin tức</a>
+            <a class="active" href="report.html" aria-current="page">Gửi báo cáo</a>
+            <a class="button outline" href="../account/login.html">Đăng nhập</a>
+            <button type="button" class="button outline" data-dark-toggle aria-label="Đổi giao diện">◐</button>
+        </div>
+    </nav>
+</header>
 
 <div class="container py-5">
     <div class="row justify-content-center">
@@ -80,7 +93,7 @@
                         <h5 class="mb-3 text-primary">Bước 3: Tải lên bằng chứng</h5>
                         <div class="mb-3">
                             <label class="form-label">Ảnh chụp màn hình / Sao kê chuyển khoản (Tối đa 3 ảnh)</label>
-                            <input type="file" class="form-control" id="evidenceFiles" accept="image/*" multiple>
+                            <input type="file" class="form-control" id="evidenceFiles" accept="image/png,image/jpeg" multiple>
                             <div class="form-text">Định dạng hỗ trợ: JPG, PNG. Có thể chọn nhiều ảnh.</div>
                             <div id="imagePreviewContainer" class="d-flex gap-2 flex-wrap"></div>
                         </div>
@@ -114,11 +127,12 @@
                     </div>
                 </form>
 
+                <div id="reportError" class="alert alert-danger mt-4 d-none" role="alert"></div>
                 <div id="successAlert" class="alert alert-success mt-4 d-none text-center" role="alert">
                     <h4 class="alert-heading"><i class="fas fa-check-circle"></i> Gửi tố cáo thành công!</h4>
-                    <p>Mã báo cáo của bạn là: <strong id="reportCode">#SC-2026-8892</strong></p>
+                    <p>Mã báo cáo của bạn là: <strong id="reportCode"></strong></p>
                     <hr>
-                    <p class="mb-0 small">Hệ thống Moderator sẽ kiểm duyệt thông tin của bạn trong vòng 24h.</p>
+                    <p class="mb-0 small">Báo cáo đã được chuyển vào hàng đợi kiểm duyệt.</p>
                     <button class="btn btn-outline-primary btn-sm mt-3" onclick="location.reload()">Gửi tố cáo mới</button>
                 </div>
             </div>

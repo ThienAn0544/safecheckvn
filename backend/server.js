@@ -13,6 +13,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.get(['/', '/index.html'], (_req, res) => res.redirect('/home/index.html'));
 app.use(express.static(path.resolve(__dirname, '..')));
 app.get('/api/health', (_req, res) => res.json({ success: true, message: 'SafeCheck API đang hoạt động' }));
 app.use('/api', routes);

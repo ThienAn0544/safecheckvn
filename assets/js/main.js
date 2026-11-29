@@ -3,9 +3,12 @@ const API_BASE_URL = location.protocol === 'file:' || location.port !== '3000'
   : '/api';
 
 window.SafeCheck = {
+  escapeHtml: value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]),
   api: async (path, options = {}) => {
     const response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options
+      ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
     });
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
@@ -33,12 +36,12 @@ function setupAccountMenu() {
     wrapper.className = 'account-menu';
     wrapper.innerHTML = `
       <button class="account-trigger" type="button" aria-expanded="false" aria-label="Mở menu tài khoản">
-        <span class="account-avatar">${initial}</span>
-        <span class="account-name">${user.fullName || 'Tài khoản'}</span>
+        <span class="account-avatar">${SafeCheck.escapeHtml(initial)}</span>
+        <span class="account-name">${SafeCheck.escapeHtml(user.fullName || 'Tài khoản')}</span>
       </button>
       <div class="account-dropdown">
-        <strong>${user.fullName || 'Người dùng'}</strong>
-        <small>${user.email || ''}</small>
+        <strong>${SafeCheck.escapeHtml(user.fullName || 'Người dùng')}</strong>
+        <small>${SafeCheck.escapeHtml(user.email)}</small>
         <a href="${loginLink.href.replace('login.html', 'profile.html')}">Hồ sơ cá nhân</a>
         <button type="button" data-logout>Đăng xuất</button>
       </div>`;

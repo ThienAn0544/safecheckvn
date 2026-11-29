@@ -204,7 +204,9 @@ Trang dự kiến đo là `/admin/admin.html` sau khi đăng nhập bằng tài 
 
 Thành viên 6 đã triển khai dashboard, kiểm tra quyền admin ở máy chủ, tích hợp thao tác kiểm duyệt và quản lý trạng thái tài khoản, cùng giao diện responsive và dark mode cho dashboard. README ghi nhận phạm vi đóng góp của thành viên 6.
 
-Các phần còn lại gồm kiểm thử trình duyệt trên toàn site, đo Lighthouse, phân trang cho danh sách lớn và hoàn thiện luồng gửi báo cáo công khai. Trang gửi báo cáo hiện lưu dữ liệu vào `localStorage`, còn dashboard đọc báo cáo trong MySQL. Vì vậy demo hàng đợi cần bản ghi `pending` trong DB.
+Trang gửi báo cáo lưu vào MySQL và đưa báo cáo mới vào hàng đợi. Admin có thể xem ảnh bằng chứng riêng tư, duyệt báo cáo và soạn một cảnh báo công khai trước khi xuất bản. Sau khi xuất bản, cảnh báo xuất hiện trong Trang Cảnh báo và có thể tra cứu từ Trang chủ với loại đối tượng phù hợp.
+
+Các phần còn lại gồm kiểm thử trình duyệt trên toàn site, đo Lighthouse, phân trang cho danh sách lớn và cấu hình dịch vụ email/OAuth cho môi trường triển khai.
 
 ## Phần cuối
 

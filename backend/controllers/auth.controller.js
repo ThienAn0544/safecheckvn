@@ -77,6 +77,7 @@ exports.login = async (req, res, next) => {
 };
 
 exports.socialLogin = async (req, res, next) => {
+  if (process.env.NODE_ENV === 'production') return res.status(503).json({ message: 'Đăng nhập mạng xã hội chưa được cấu hình.' });
   try {
     const provider = String(req.body.provider || 'Google').trim();
     const email = `${provider.toLowerCase()}.member@safecheck.vn`;
@@ -104,6 +105,7 @@ exports.socialLogin = async (req, res, next) => {
 };
 
 exports.forgotPassword = async (req, res, next) => {
+  if (process.env.NODE_ENV === 'production') return res.status(503).json({ message: 'Dịch vụ gửi mã đặt lại mật khẩu chưa được cấu hình.' });
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     if (!email) return res.status(422).json({ success: false, message: 'Vui lòng nhập email đã đăng ký.' });
@@ -125,6 +127,7 @@ exports.forgotPassword = async (req, res, next) => {
 };
 
 exports.resetPassword = async (req, res, next) => {
+  if (process.env.NODE_ENV === 'production') return res.status(503).json({ message: 'Dịch vụ đặt lại mật khẩu chưa được cấu hình.' });
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
     const otp = String(req.body.otp || '').trim();

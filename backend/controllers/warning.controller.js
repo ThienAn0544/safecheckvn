@@ -5,8 +5,8 @@ exports.list = async (req, res, next) => {
     const [rows] = await pool.query(
       `SELECT w.id, w.title, w.summary, w.risk_level, w.status, w.created_at, c.name AS category_name
        FROM warnings w LEFT JOIN categories c ON c.id = w.category_id
-       WHERE w.status = 'published' AND (w.title LIKE ? OR w.summary LIKE ?)
-       ORDER BY w.created_at DESC LIMIT 50`, [keyword, keyword]);
+       WHERE w.status = 'published' AND (w.title LIKE ? OR w.summary LIKE ? OR w.content LIKE ?)
+       ORDER BY w.created_at DESC LIMIT 50`, [keyword, keyword, keyword]);
     res.json({ success: true, data: rows });
   } catch (error) { next(error); }
 };

@@ -1,1 +1,23 @@
-const listNode=document.querySelector('#warning-list'),searchForm=document.querySelector('#warning-search'),fallback=[{id:1,title:'Giả mạo nhân viên ngân hàng yêu cầu cung cấp OTP',summary:'Đối tượng gọi điện thông báo tài khoản có giao dịch bất thường.',risk_level:'high',category_name:'Giả mạo',created_at:new Date()},{id:2,title:'Website đầu tư lợi nhuận cao không rõ pháp nhân',summary:'Mời gọi nạp tiền và cam kết lợi nhuận cố định mỗi ngày.',risk_level:'high',category_name:'Đầu tư',created_at:new Date()}];function renderWarnings(items){listNode.innerHTML=items.length?items.map(item=>`<article class="card warning-item"><div><span class="badge ${item.risk_level==='high'?'high':''}">${item.category_name||'Cảnh báo'}</span><h3>${item.title}</h3><p class="muted">${item.summary||''} · ${SafeCheck.formatDate(item.created_at)}</p></div><a class="button outline" href="warning-detail.html?id=${item.id}">Chi tiết</a></article>`).join(''):'<div class="card empty">Không tìm thấy cảnh báo phù hợp.</div>'}async function loadWarnings(q=''){try{const result=await SafeCheck.api(`/warnings?q=${encodeURIComponent(q)}`);renderWarnings(result.data)}catch(_){renderWarnings(fallback)}}searchForm?.addEventListener('submit',event=>{event.preventDefault();loadWarnings(new FormData(searchForm).get('q'))});loadWarnings();
+const list = document.querySelector('#warning-list');
+const form = document.querySelector('#warning-search');
+const esc = SafeCheck.escapeHtml;
+
+async function loadWarnings(query = '') {
+  try {
+    const { data } = await SafeCheck.api('/warnings?q=' + encodeURIComponent(query));
+    list.innerHTML = data.length ? data.map(item => `
+      <article class="card warning-item"><div>
+        <span class="badge ${item.risk_level === 'high' ? 'high' : ''}">${esc(item.category_name || 'Cảnh báo')}</span>
+        <h3>${esc(item.title)}</h3>
+        <p class="muted">${esc(item.summary)} · ${SafeCheck.formatDate(item.created_at)}</p>
+      </div><a class="button outline" href="warning-detail.html?id=${encodeURIComponent(item.id)}">Chi tiết</a></article>`
+    ).join('') : '<div class="card empty">Không tìm thấy cảnh báo phù hợp.</div>';
+  } catch (error) {
+    list.textContent = error.message;
+  }
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  loadWarnings(new FormData(form).get('q'));
+});
+loadWarnings(new URLSearchParams(location.search).get('q') || '');

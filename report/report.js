@@ -62,7 +62,7 @@ $(document).ready(function() {
         });
     }
 
-    $('#reportForm').submit(function(e) {
+    $('#reportForm').submit(async function(e) {
         e.preventDefault();
         let userCaptcha = $('#captchaInput').val().trim();
 
@@ -73,27 +73,42 @@ $(document).ready(function() {
             $('#captchaInput').removeClass('is-invalid');
         }
 
-        let randomCode = "#SC-2026-" + Math.floor(1000 + Math.random() * 9000);
-        $('#reportCode').text(randomCode);
-
-        let reportData = {
-            code: randomCode,
-            type: $('#targetType').val(),
-            platform: $('#targetPlatform').val(),
-            value: $('#targetValue').val(),
-            amount: $('#damageAmount').val(),
-            desc: $('#incidentDesc').val(),
-            anonymous: $('#isAnonymous').is(':checked'),
-            date: new Date().toLocaleDateString(),
-            status: 'Pending'
-        };
-
-        let reports = JSON.parse(localStorage.getItem('listReports')) || [];
-        reports.unshift(reportData);
-        localStorage.setItem('listReports', JSON.stringify(reports));
-
-        $('#reportForm').slideUp();
-        $('.step-indicator').slideUp();
-        $('#successAlert').removeClass('d-none');
+        const button = $(this).find('[type="submit"]');
+        const feedback = $('#reportError').addClass('d-none');
+        button.prop('disabled', true);
+        try {
+            const files = [...document.querySelector('#evidenceFiles').files];
+            if (files.length > 3 || files.some(file => !['image/jpeg', 'image/png'].includes(file.type) || file.size > 1048576)) {
+                throw new Error('Chọn tối đa 3 ảnh PNG/JPEG, mỗi ảnh tối đa 1 MB.');
+            }
+            const images = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Không đọc được ảnh bằng chứng.'));
+                reader.readAsDataURL(file);
+            })));
+            const token = localStorage.getItem('safecheck-token') || sessionStorage.getItem('safecheck-token');
+            const description = $('#incidentDesc').val().trim();
+            if (description.length < 20) throw new Error('Mô tả tối thiểu 20 ký tự.');
+            const result = await SafeCheck.api('/reports', {
+                method: 'POST',
+                headers: token ? { Authorization: 'Bearer ' + token } : {},
+                body: JSON.stringify({
+                    scamType: $('#targetType').val(),
+                    suspectValue: $('#targetValue').val(),
+                    description: description + '\nNền tảng: ' + $('#targetPlatform').val() + '\nThiệt hại khai báo (VND): ' + $('#damageAmount').val(),
+                    anonymous: $('#isAnonymous').is(':checked'),
+                    images
+                })
+            });
+            $('#reportCode').text('#SC-' + result.data.id);
+            $('#reportForm').slideUp();
+            $('.step-indicator').slideUp();
+            $('#successAlert').removeClass('d-none');
+        } catch (error) {
+            feedback.text(error.message).removeClass('d-none');
+        } finally {
+            button.prop('disabled', false);
+        }
     });
 });

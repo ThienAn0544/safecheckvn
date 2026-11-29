@@ -88,3 +88,20 @@ CREATE TABLE IF NOT EXISTS report_decisions (
   FOREIGN KEY (report_id) REFERENCES reports(id) ON DELETE CASCADE,
   FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS report_evidence (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  report_id BIGINT UNSIGNED NOT NULL,
+  mime ENUM('image/png','image/jpeg') NOT NULL,
+  image_data MEDIUMBLOB NOT NULL,
+  FOREIGN KEY (report_id) REFERENCES reports(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS lookups (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  query_type ENUM('bank','phone','url','social') NOT NULL,
+  query_value VARCHAR(255) NOT NULL,
+  matched TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_lookups_created(created_at)
+) ENGINE=InnoDB;

@@ -1,10 +1,10 @@
-const pool = require("../config/database");
+const pool = require("../../backend/config/database");
 const {
   normalize,
   groupTargets,
   toCard,
   escapeLike,
-} = require("../utils/lookup");
+} = require("./lookup");
 
 const COLUMNS = "id, scam_type, suspect_value, status, created_at";
 const loadGroups = async () => {
@@ -58,7 +58,7 @@ exports.featured = async (req, res, next) => {
             new Date(b.latestVerifiedAt) - new Date(a.latestVerifiedAt)
         : (a, b) => new Date(b.latestVerifiedAt) - new Date(a.latestVerifiedAt);
     const data = groups
-      .filter((g) => g.verified)
+      .filter((g) => g.verifiedIds.some(id => linked.has(Number(id))))
       .sort(sorter)
       .slice(0, limit)
       .map((g) => toCard(g, linked));
@@ -90,8 +90,8 @@ exports.lookup = async (req, res, next) => {
     const group = groupTargets(rows).find(
       (g) => g.type === found.type && g.value === found.value,
     );
-    const cards =
-      group && group.verified ? [toCard(group, await linkedWarnings())] : [];
+    const linked = group?.verified ? await linkedWarnings() : new Map();
+    const cards = group?.verifiedIds.some(id => linked.has(Number(id))) ? [toCard(group, linked)] : [];
     await pool.execute(
       "INSERT INTO lookups (query_type, query_value, matched) VALUES (?, ?, ?)",
       [found.type, found.value, cards.length],

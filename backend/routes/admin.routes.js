@@ -11,7 +11,9 @@ router.use(requireAuth, (req, res, next) => {
 
 router.get('/', async (_req, res, next) => {
   try {
-    const [reports] = await pool.query(`SELECT r.id, r.scam_type, r.suspect_value, r.description, r.status, d.reason
+    const [reports] = await pool.query(`SELECT r.id, r.scam_type, r.suspect_value, r.description, r.status, d.reason,
+      EXISTS(SELECT 1 FROM report_evidence e WHERE e.report_id = r.id) AS has_evidence,
+      EXISTS(SELECT 1 FROM warnings w WHERE w.report_id = r.id AND w.status = 'published') AS published
       FROM reports r LEFT JOIN report_decisions d ON d.report_id = r.id
       ORDER BY (r.status = 'pending') DESC, r.id DESC LIMIT 100`);
     const [users] = await pool.query('SELECT id, full_name, email, role, status FROM users ORDER BY id DESC LIMIT 100');
@@ -42,6 +44,43 @@ router.patch('/reports/:id', async (req, res, next) => {
     await connection.execute('INSERT INTO report_decisions (report_id, reviewer_id, reason) VALUES (?, ?, ?)', [req.params.id, req.user.id, note]);
     await connection.commit();
     res.json({ success: true });
+  } catch (error) {
+    if (connection) await connection.rollback();
+    next(error);
+  } finally {
+    connection?.release();
+  }
+});
+
+router.get('/reports/:id/evidence', async (req, res, next) => {
+  try {
+    const [rows] = await pool.execute('SELECT mime, image_data FROM report_evidence WHERE report_id = ? ORDER BY id LIMIT 3', [req.params.id]);
+    res.set('Cache-Control', 'no-store').json({ data: rows.map(row => 'data:' + row.mime + ';base64,' + row.image_data.toString('base64')) });
+  } catch (error) { next(error); }
+});
+
+router.post('/reports/:id/publish', async (req, res, next) => {
+  const { title, content } = req.body || {};
+  if (!/^\d+$/.test(req.params.id) || typeof title !== 'string' || !title.trim() || title.trim().length > 255 ||
+      typeof content !== 'string' || content.trim().length < 20 || content.trim().length > 5000) {
+    return res.status(422).json({ message: 'Nhập tiêu đề và nội dung công khai từ 20 đến 5.000 ký tự.' });
+  }
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    const [[report]] = await connection.execute("SELECT id FROM reports WHERE id = ? AND status = 'verified' FOR UPDATE", [req.params.id]);
+    const [[existing]] = await connection.execute("SELECT id FROM warnings WHERE report_id = ? AND status = 'published' LIMIT 1", [req.params.id]);
+    if (!report || existing) {
+      await connection.rollback();
+      return res.status(409).json({ message: 'Báo cáo chưa được duyệt hoặc đã xuất bản.' });
+    }
+    const [warning] = await connection.execute(
+      "INSERT INTO warnings (report_id, created_by, title, summary, content, status) VALUES (?, ?, ?, ?, ?, 'published')",
+      [report.id, req.user.id, title.trim(), Array.from(content.trim()).slice(0, 480).join(''), content.trim()]
+    );
+    await connection.commit();
+    res.status(201).json({ data: { id: warning.insertId } });
   } catch (error) {
     if (connection) await connection.rollback();
     next(error);

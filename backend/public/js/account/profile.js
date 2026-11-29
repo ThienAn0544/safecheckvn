@@ -107,12 +107,12 @@ function renderReports(filter = 'all') {
 
   tbody.innerHTML = filtered.map(item => `
     <tr>
-      <td><strong>#BC-${item.id}</strong></td>
+      <td><strong>#SC-${item.id}</strong></td>
       <td>
-        <strong>${item.suspect_value}</strong>
-        <div class="muted" style="font-size: 0.84rem;">${item.description ? item.description.slice(0, 75) + (item.description.length > 75 ? '...' : '') : ''}</div>
+        <strong>${SafeCheck.escapeHtml(item.suspect_value)}</strong>
+        <div class="muted" style="font-size: 0.84rem;">${SafeCheck.escapeHtml(item.description ? item.description.slice(0, 75) + (item.description.length > 75 ? '...' : '') : '')}</div>
       </td>
-      <td><span class="badge">${item.scam_type}</span></td>
+      <td><span class="badge">${SafeCheck.escapeHtml(item.scam_type)}</span></td>
       <td class="muted">${window.SafeCheck.formatDate(item.created_at)}</td>
       <td><span class="status-pill ${item.status}">${labelMap[item.status] || item.status}</span></td>
     </tr>
